@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs><clipPath id="coinCircle"><circle cx="16" cy="16" r="15.3"/></clipPath></defs><image href="এখানে_কপি_করা_কোড" width="32" height="32" clip-path="url(#coinCircle)" preserveAspectRatio="xMidYMid slice"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="coinCircle">
+      <circle cx="16" cy="16" r="15.3"/>
+    </clipPath>
+  </defs>
+  <image xlink:href="https://kgfboos123m-arch.github.io/orinx/orinx.png" width="32" height="32" clip-path="url(#coinCircle)" preserveAspectRatio="xMidYMid slice"/>
+</svg>
