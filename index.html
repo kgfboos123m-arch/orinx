@@ -3,78 +3,315 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OrinX (ORX) | Decentralized Polygon Ecosystem</title>
+  <title>OrinX (ORX) | Mint & Burn Protocol</title>
   <link rel="icon" type="image/svg+xml" href="https://kgfboos123m-arch.github.io/orinx/logo.svg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0B0E11; color: #EAECEF; line-height: 1.6; }
-    .container { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #1E2329; }
-    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.35rem; font-weight: 700; color: #F3BA2F; }
-    .brand img { width: 38px; height: 38px; }
-    .badge { background: rgba(130, 71, 229, 0.15); color: #A67CFF; border: 1px solid rgba(130, 71, 229, 0.4); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
-    .hero { text-align: center; padding: 56px 12px 40px; }
-    .hero img { width: 88px; height: 88px; margin-bottom: 20px; filter: drop-shadow(0 0 18px rgba(243, 186, 47, 0.35)); }
-    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; background: linear-gradient(90deg, #FFF0A8, #F3BA2F, #FF5E62); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: #848E9C; max-width: 580px; margin: 0 auto 28px; font-size: 1rem; }
-    .contract-box { background: #181A20; border: 1px solid #2B3139; border-radius: 12px; padding: 16px; max-width: 620px; margin: 0 auto 28px; }
-    .contract-label { font-size: 0.78rem; color: #848E9C; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
-    .contract-addr { font-family: monospace; font-size: 0.88rem; color: #F3BA2F; word-break: break-all; }
-    .btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .btn { padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: 0.2s; }
-    .btn-primary { background: #F3BA2F; color: #0B0E11; }
-    .btn-secondary { background: #1E2329; color: #EAECEF; border: 1px solid #2B3139; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; }
-    .card { background: #181A20; border: 1px solid #2B3139; border-radius: 12px; padding: 20px; }
-    .card h3 { color: #F3BA2F; font-size: 1.05rem; margin-bottom: 8px; }
-    .card p { color: #848E9C; font-size: 0.9rem; }
-    footer { text-align: center; margin-top: 56px; padding-top: 20px; border-top: 1px solid #1E2329; color: #5E6673; font-size: 0.85rem; }
+    body { background: #0B0E11; color: #EAECEF; min-height: 100vh; display: flex; flex-direction: column; }
+    .container { max-width: 480px; width: 100%; margin: 0 auto; padding: 18px 16px 40px; flex: 1; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 18px; border-bottom: 1px solid #1E2329; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 700; color: #F3BA2F; }
+    .brand img { width: 34px; height: 34px; }
+    .connect-btn { background: linear-gradient(135deg, #F3BA2F, #D99B06); color: #0B0E11; border: none; padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .connect-btn.connected { background: #1E2329; color: #F3BA2F; border: 1px solid #F3BA2F; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .stat-card { background: #181A20; border: 1px solid #2B3139; border-radius: 12px; padding: 12px 14px; }
+    .stat-label { font-size: 0.75rem; color: #848E9C; margin-bottom: 4px; }
+    .stat-val { font-size: 1.05rem; font-weight: 700; color: #EAECEF; }
+    .stat-val.gold { color: #F3BA2F; }
+    .app-card { background: #181A20; border: 1px solid #2B3139; border-radius: 16px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #0B0E11; padding: 4px; border-radius: 10px; margin-bottom: 18px; }
+    .tab { padding: 10px; text-align: center; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; color: #848E9C; transition: 0.2s; }
+    .tab.active-mint { background: #0ECB81; color: #0B0E11; }
+    .tab.active-burn { background: #F6465D; color: #FFFFFF; }
+    .input-box { background: #0B0E11; border: 1px solid #2B3139; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .input-top { display: flex; justify-content: space-between; font-size: 0.78rem; color: #848E9C; margin-bottom: 8px; }
+    .max-btn { color: #F3BA2F; font-weight: 700; cursor: pointer; background: none; border: none; font-size: 0.78rem; }
+    .input-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .input-row input { background: transparent; border: none; color: #EAECEF; font-size: 1.35rem; font-weight: 700; width: 100%; outline: none; }
+    .token-tag { background: #1E2329; padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; color: #EAECEF; white-space: nowrap; }
+    .summary { background: #0B0E11; border-radius: 10px; padding: 12px; margin-bottom: 16px; font-size: 0.82rem; color: #848E9C; }
+    .sum-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .sum-row:last-child { margin-bottom: 0; color: #EAECEF; font-weight: 600; }
+    .action-btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-mint { background: #0ECB81; color: #0B0E11; }
+    .btn-burn { background: #F6465D; color: #FFFFFF; }
+    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { margin-top: 14px; text-align: center; font-size: 0.82rem; color: #F3BA2F; min-height: 20px; word-break: break-word; }
+    .info-footer { margin-top: 22px; text-align: center; font-size: 0.76rem; color: #5E6673; line-height: 1.6; }
+    .info-footer a { color: #848E9C; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand">
-        <img src="https://kgfboos123m-arch.github.io/orinx/logo.svg" alt="OrinX Logo" />
-        <span>OrinX (ORX)</span>
+        <img src="https://kgfboos123m-arch.github.io/orinx/logo.svg" alt="ORX" />
+        <span>OrinX Protocol</span>
       </div>
-      <span class="badge">Polygon Mainnet</span>
+      <button id="connectBtn" class="connect-btn" onclick="connectWallet()">Connect Wallet</button>
     </header>
 
-    <section class="hero">
-      <img src="https://kgfboos123m-arch.github.io/orinx/logo.svg" alt="OrinX Coin" />
-      <h1>Next-Gen Digital Asset on Polygon</h1>
-      <p>OrinX (ORX) is a fast, low-fee decentralized utility token engineered for Web3 payments, DeFi liquidity, and seamless cross-platform ecosystem utility.</p>
-      
-      <div class="contract-box">
-        <div class="contract-label">Official Polygon Contract Address</div>
-        <div class="contract-addr">0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Your ORX Balance</div>
+        <div id="orxBal" class="stat-val gold">0.00 ORX</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Your USDT Balance</div>
+        <div id="usdtBal" class="stat-val">0.00 USDT</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Protocol Fee</div>
+        <div id="feeDisplay" class="stat-val">1% Mint / Burn</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total ORX Supply</div>
+        <div id="supplyDisplay" class="stat-val">-- ORX</div>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="tabs">
+        <div id="tabMint" class="tab active-mint" onclick="switchMode('mint')">Mint ORX</div>
+        <div id="tabBurn" class="tab" onclick="switchMode('burn')">Burn ORX</div>
       </div>
 
-      <div class="btn-group">
-        <a href="https://polygonscan.com/token/0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055" target="_blank" class="btn btn-primary">View on PolygonScan</a>
-        <a href="https://github.com/kgfboos123m-arch/orinx" target="_blank" class="btn btn-secondary">GitHub Repository</a>
+      <div class="input-box">
+        <div class="input-top">
+          <span id="inputLabel">Pay with USDT</span>
+          <button class="max-btn" onclick="setMax()">MAX</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="amountInput" placeholder="0.00" min="0" step="any" oninput="updateEstimate()" />
+          <span id="inputTokenTag" class="token-tag">USDT</span>
+        </div>
       </div>
-    </section>
 
-    <section class="grid">
-      <div class="card">
-        <h3>Ultra-Low Gas Fees</h3>
-        <p>Powered by Polygon PoS network for instant settlement and near-zero transaction costs.</p>
+      <div class="summary">
+        <div class="sum-row">
+          <span>Protocol Fee (<span id="feePctText">1</span>%)</span>
+          <span id="feeAmount">0.00</span>
+        </div>
+        <div class="sum-row">
+          <span id="receiveLabel">Estimated ORX Received</span>
+          <span id="receiveAmount">0.00 ORX</span>
+        </div>
       </div>
-      <div class="card">
-        <h3>Transparent Architecture</h3>
-        <p>Verified smart contract with open on-chain tracking and full wallet compatibility.</p>
-      </div>
-      <div class="card">
-        <h3>Web3 & DeFi Ready</h3>
-        <p>Built for decentralized exchanges, liquidity pools, and next-generation dApp integrations.</p>
-      </div>
-    </section>
 
-    <footer>
-      &copy; 2026 OrinX Protocol. All rights reserved.
-    </footer>
+      <button id="actionBtn" class="action-btn btn-mint" onclick="executeAction()">Connect Wallet to Mint</button>
+      <div id="statusMsg" class="status"></div>
+    </div>
+
+    <div class="info-footer">
+      <div>Contract: <a href="https://polygonscan.com/token/0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055" target="_blank">0x0486a867...ff6DB055</a> (Polygon Mainnet)</div>
+      <div>100% On-Chain USDT-Backed Mint & Burn Vault</div>
+    </div>
   </div>
+
+  <script>
+    const ORX_ADDRESS = "0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055";
+    const ORX_ABI = [
+      {"inputs":[],"name":"USDT","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"balanceOf","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"uint256","name":"orxAmount","type":"uint256"}],"name":"burnForUSDT","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[],"name":"decimals","outputs":[{"internalType":"uint8","name":"","type":"uint8"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"feePercent","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"uint256","name":"usdtAmount","type":"uint256"}],"name":"mintWithUSDT","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[],"name":"totalSupply","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"}
+    ];
+    const ERC20_ABI = [
+      {"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"balanceOf","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"address","name":"spender","type":"address"},{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"approve","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[{"internalType":"address","name":"owner","type":"address"},{"internalType":"address","name":"spender","type":"address"}],"name":"allowance","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"decimals","outputs":[{"internalType":"uint8","name":"","type":"uint8"}],"stateMutability":"view","type":"function"}
+    ];
+
+    let provider, signer, userAddress, orxContract, usdtContract, usdtAddress;
+    let orxDecimals = 18, usdtDecimals = 6, feePercent = 1;
+    let rawOrxBal = "0", rawUsdtBal = "0";
+    let mode = "mint";
+
+    function setStatus(msg) {
+      document.getElementById("statusMsg").innerText = msg;
+    }
+
+    async function ensurePolygon() {
+      const chainId = await window.ethereum.request({ method: "eth_chainId" });
+      if (chainId !== "0x89") {
+        try {
+          await window.ethereum.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: "0x89" }]
+          });
+        } catch (err) {
+          if (err.code === 4902) {
+            await window.ethereum.request({
+              method: "wallet_addEthereumChain",
+              params: [{
+                chainId: "0x89",
+                chainName: "Polygon Mainnet",
+                nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+                rpcUrls: ["https://polygon-rpc.com/"],
+                blockExplorerUrls: ["https://polygonscan.com/"]
+              }]
+            });
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    async function connectWallet() {
+      if (!window.ethereum) {
+        setStatus("Please open this site inside Bitget Wallet, MetaMask, or Trust Wallet browser.");
+        return;
+      }
+      try {
+        setStatus("Connecting wallet...");
+        await ensurePolygon();
+        provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+
+        orxContract = new ethers.Contract(ORX_ADDRESS, ORX_ABI, signer);
+        usdtAddress = await orxContract.USDT();
+        usdtContract = new ethers.Contract(usdtAddress, ERC20_ABI, signer);
+
+        orxDecimals = Number(await orxContract.decimals());
+        usdtDecimals = Number(await usdtContract.decimals());
+        feePercent = Number(await orxContract.feePercent());
+
+        document.getElementById("feePctText").innerText = feePercent;
+        document.getElementById("feeDisplay").innerText = feePercent + "% Mint / Burn";
+
+        const btn = document.getElementById("connectBtn");
+        btn.innerText = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+        btn.classList.add("connected");
+
+        await refreshBalances();
+        updateActionButton();
+        setStatus("Connected to Polygon Mainnet");
+      } catch (e) {
+        setStatus("Error: " + (e.reason || e.message));
+      }
+    }
+
+    async function refreshBalances() {
+      if (!userAddress) return;
+      const [oBal, uBal, supply] = await Promise.all([
+        orxContract.balanceOf(userAddress),
+        usdtContract.balanceOf(userAddress),
+        orxContract.totalSupply()
+      ]);
+      rawOrxBal = ethers.formatUnits(oBal, orxDecimals);
+      rawUsdtBal = ethers.formatUnits(uBal, usdtDecimals);
+      const fmtSupply = Number(ethers.formatUnits(supply, orxDecimals)).toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+      document.getElementById("orxBal").innerText = Number(rawOrxBal).toFixed(4) + " ORX";
+      document.getElementById("usdtBal").innerText = Number(rawUsdtBal).toFixed(2) + " USDT";
+      document.getElementById("supplyDisplay").innerText = fmtSupply + " ORX";
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById("amountInput").value = "";
+      if (mode === "mint") {
+        document.getElementById("tabMint").className = "tab active-mint";
+        document.getElementById("tabBurn").className = "tab";
+        document.getElementById("inputLabel").innerText = "Pay with USDT";
+        document.getElementById("inputTokenTag").innerText = "USDT";
+        document.getElementById("receiveLabel").innerText = "Estimated ORX Received";
+        document.getElementById("actionBtn").className = "action-btn btn-mint";
+      } else {
+        document.getElementById("tabMint").className = "tab";
+        document.getElementById("tabBurn").className = "tab active-burn";
+        document.getElementById("inputLabel").innerText = "Burn ORX Amount";
+        document.getElementById("inputTokenTag").innerText = "ORX";
+        document.getElementById("receiveLabel").innerText = "Estimated USDT Received";
+        document.getElementById("actionBtn").className = "action-btn btn-burn";
+      }
+      updateEstimate();
+      updateActionButton();
+    }
+
+    function updateActionButton() {
+      const btn = document.getElementById("actionBtn");
+      if (!userAddress) {
+        btn.innerText = mode === "mint" ? "Connect Wallet to Mint" : "Connect Wallet to Burn";
+      } else {
+        btn.innerText = mode === "mint" ? "Approve & Mint ORX" : "Burn ORX for USDT";
+      }
+    }
+
+    function setMax() {
+      if (!userAddress) return;
+      document.getElementById("amountInput").value = mode === "mint" ? rawUsdtBal : rawOrxBal;
+      updateEstimate();
+    }
+
+    function updateEstimate() {
+      const val = parseFloat(document.getElementById("amountInput").value) || 0;
+      const fee = val * (feePercent / 100);
+      const net = Math.max(0, val - fee);
+      if (mode === "mint") {
+        document.getElementById("feeAmount").innerText = fee.toFixed(4) + " USDT";
+        document.getElementById("receiveAmount").innerText = net.toFixed(4) + " ORX";
+      } else {
+        document.getElementById("feeAmount").innerText = fee.toFixed(4) + " ORX";
+        document.getElementById("receiveAmount").innerText = net.toFixed(4) + " USDT";
+      }
+    }
+
+    async function executeAction() {
+      if (!userAddress) {
+        await connectWallet();
+        return;
+      }
+      const valStr = document.getElementById("amountInput").value;
+      if (!valStr || Number(valStr) <= 0) {
+        setStatus("Please enter a valid amount.");
+        return;
+      }
+
+      const btn = document.getElementById("actionBtn");
+      btn.disabled = true;
+
+      try {
+        if (mode === "mint") {
+          const parsedUsdt = ethers.parseUnits(valStr, usdtDecimals);
+          const currentAllowance = await usdtContract.allowance(userAddress, ORX_ADDRESS);
+
+          if (currentAllowance < parsedUsdt) {
+            setStatus("Step 1/2: Approving USDT... Confirm in wallet.");
+            const approveTx = await usdtContract.approve(ORX_ADDRESS, parsedUsdt);
+            await approveTx.wait();
+          }
+
+          setStatus("Step 2/2: Minting ORX... Confirm in wallet.");
+          const mintTx = await orxContract.mintWithUSDT(parsedUsdt);
+          await mintTx.wait();
+          setStatus("Success! ORX Minted to your wallet.");
+        } else {
+          const parsedOrx = ethers.parseUnits(valStr, orxDecimals);
+          setStatus("Burning ORX for USDT... Confirm in wallet.");
+          const burnTx = await orxContract.burnForUSDT(parsedOrx);
+          await burnTx.wait();
+          setStatus("Success! ORX Burned and USDT sent to your wallet.");
+        }
+
+        document.getElementById("amountInput").value = "";
+        updateEstimate();
+        await refreshBalances();
+      } catch (e) {
+        setStatus("Transaction Failed: " + (e.reason || e.shortMessage || e.message));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
 </body>
 </html>
