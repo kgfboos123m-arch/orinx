@@ -3,115 +3,978 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OrinX (ORX) | Mint & Burn Protocol</title>
+  <title>OrinX Protocol — Decentralized 1:1 USDT Vault on Polygon</title>
   <link rel="icon" type="image/svg+xml" href="https://kgfboos123m-arch.github.io/orinx/logo.svg" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0B0E11; color: #EAECEF; min-height: 100vh; display: flex; flex-direction: column; }
-    .container { max-width: 480px; width: 100%; margin: 0 auto; padding: 18px 16px 40px; flex: 1; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 18px; border-bottom: 1px solid #1E2329; margin-bottom: 20px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 700; color: #F3BA2F; }
-    .brand img { width: 34px; height: 34px; }
-    .connect-btn { background: linear-gradient(135deg, #F3BA2F, #D99B06); color: #0B0E11; border: none; padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .connect-btn.connected { background: #1E2329; color: #F3BA2F; border: 1px solid #F3BA2F; }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-    .stat-card { background: #181A20; border: 1px solid #2B3139; border-radius: 12px; padding: 12px 14px; }
-    .stat-label { font-size: 0.75rem; color: #848E9C; margin-bottom: 4px; }
-    .stat-val { font-size: 1.05rem; font-weight: 700; color: #EAECEF; }
-    .stat-val.gold { color: #F3BA2F; }
-    .app-card { background: #181A20; border: 1px solid #2B3139; border-radius: 16px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #0B0E11; padding: 4px; border-radius: 10px; margin-bottom: 18px; }
-    .tab { padding: 10px; text-align: center; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; color: #848E9C; transition: 0.2s; }
-    .tab.active-mint { background: #0ECB81; color: #0B0E11; }
-    .tab.active-burn { background: #F6465D; color: #FFFFFF; }
-    .input-box { background: #0B0E11; border: 1px solid #2B3139; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .input-top { display: flex; justify-content: space-between; font-size: 0.78rem; color: #848E9C; margin-bottom: 8px; }
-    .max-btn { color: #F3BA2F; font-weight: 700; cursor: pointer; background: none; border: none; font-size: 0.78rem; }
-    .input-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .input-row input { background: transparent; border: none; color: #EAECEF; font-size: 1.35rem; font-weight: 700; width: 100%; outline: none; }
-    .token-tag { background: #1E2329; padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; color: #EAECEF; white-space: nowrap; }
-    .summary { background: #0B0E11; border-radius: 10px; padding: 12px; margin-bottom: 16px; font-size: 0.82rem; color: #848E9C; }
-    .sum-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
-    .sum-row:last-child { margin-bottom: 0; color: #EAECEF; font-weight: 600; }
-    .action-btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
-    .btn-mint { background: #0ECB81; color: #0B0E11; }
-    .btn-burn { background: #F6465D; color: #FFFFFF; }
-    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status { margin-top: 14px; text-align: center; font-size: 0.82rem; color: #F3BA2F; min-height: 20px; word-break: break-word; }
-    .info-footer { margin-top: 22px; text-align: center; font-size: 0.76rem; color: #5E6673; line-height: 1.6; }
-    .info-footer a { color: #848E9C; text-decoration: none; }
+    :root {
+      --bg-page: #F6F7FB;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-subtle: #EEF1F8;
+      --border-light: rgba(15, 23, 42, 0.08);
+      --border-focus: #6366F1;
+      --text-dark: #0F172A;
+      --text-body: #475569;
+      --text-muted: #64748B;
+      --brand-primary: #F43F5E;
+      --brand-primary-hover: #E11D48;
+      --brand-indigo: #4F46E5;
+      --emerald: #059669;
+      --emerald-bg: #ECFDF5;
+      --shadow-soft: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+      --shadow-card: 0 20px 45px -10px rgba(79, 70, 229, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(at 10% 5%, rgba(244, 63, 94, 0.11) 0px, transparent 48%),
+        radial-gradient(at 90% 12%, rgba(99, 102, 241, 0.13) 0px, transparent 52%),
+        radial-gradient(at 50% 65%, rgba(16, 185, 129, 0.07) 0px, transparent 55%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    /* Top Announcement Strip */
+    .top-strip {
+      background: linear-gradient(90deg, #FFF1F2, #EEF2FF, #ECFDF5);
+      border-bottom: 1px solid var(--border-light);
+      padding: 8px 14px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-body);
+      cursor: pointer;
+    }
+    .strip-pill {
+      display: inline-block;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-right: 6px;
+    }
+    .top-strip strong {
+      color: var(--brand-primary);
+      margin-left: 4px;
+    }
+
+    .shell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 16px 64px;
+    }
+
+    /* Sticky Frosted Header */
+    .header {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-soft);
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-dark);
+    }
+    .net-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .header-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-token-add {
+      background: #FFFFFF;
+      color: var(--text-dark);
+      border: 1px solid var(--border-light);
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-token-add:hover {
+      background: var(--bg-subtle);
+    }
+    .btn-wallet {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.28);
+      transition: all 0.18s ease;
+    }
+    .btn-wallet:hover {
+      background: var(--brand-primary-hover);
+    }
+    .btn-wallet.connected {
+      background: #EEF2FF;
+      color: var(--brand-indigo);
+      border: 1px solid rgba(79, 70, 229, 0.2);
+      box-shadow: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Views */
+    .page-view { display: none; }
+    .page-view.active { display: block; animation: fadeSlide 0.25s ease-out; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== LANDING / SCROLL PORTAL ==================== */
+    .hero-section {
+      text-align: center;
+      padding: 16px 6px 32px;
+    }
+    .protocol-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-body);
+      margin-bottom: 18px;
+    }
+    .hero-logo-wrap {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 16px;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 10px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255,255,255,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .hero-section h1 {
+      font-size: 2.05rem;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+    .hero-section h1 span {
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: 0.92rem;
+      color: var(--text-body);
+      max-width: 430px;
+      margin: 0 auto 24px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .btn-cta-main {
+      background: linear-gradient(135deg, #F43F5E, #FB7185);
+      color: #FFFFFF;
+      border: none;
+      padding: 15px 20px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(244, 63, 94, 0.28);
+      transition: transform 0.16s ease;
+    }
+    .btn-cta-main:active { transform: scale(0.98); }
+    .btn-cta-sub {
+      background: #FFFFFF;
+      color: var(--text-dark);
+      border: 1px solid var(--border-light);
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: block;
+      box-shadow: var(--shadow-soft);
+      transition: background 0.16s ease;
+    }
+    .btn-cta-sub:hover { background: #F8FAFC; }
+
+    /* Panel Cards & Metrics */
+    .panel-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      text-align: center;
+      padding: 24px 18px;
+    }
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand-indigo);
+    }
+    .stat-icon img { width: 28px; height: 28px; object-fit: contain; }
+    .stat-number {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text-dark);
+      margin-bottom: 2px;
+    }
+    .stat-caption {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Reserve & Backing Chart Panel */
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .chart-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .chart-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .peg-pill {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+    .chart-canvas-wrap {
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 12px 10px 6px;
+      margin-bottom: 12px;
+    }
+    .metrics-mini-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .mini-box {
+      background: #F8FAFC;
+      border-radius: 12px;
+      padding: 10px 6px;
+      border: 1px solid var(--border-light);
+    }
+    .mini-k { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
+    .mini-v { font-size: 0.86rem; color: var(--text-dark); font-weight: 800; margin-top: 2px; }
+
+    /* Section Headers */
+    .sec-heading {
+      text-align: center;
+      margin: 34px 0 16px;
+    }
+    .sec-heading h2 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: var(--text-dark);
+    }
+    .sec-heading p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Feature & Architecture Panels */
+    .feature-panel {
+      text-align: center;
+      padding: 22px 18px;
+    }
+    .f-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      margin: 0 auto 12px;
+      background: #FFF1F2;
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .f-badge.indigo { background: #EEF2FF; color: var(--brand-indigo); }
+    .f-badge.emerald { background: #ECFDF5; color: var(--emerald); }
+    .feature-panel h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-dark);
+    }
+    .feature-panel p {
+      font-size: 0.83rem;
+      color: var(--text-body);
+      line-height: 1.55;
+    }
+
+    /* Step Circles */
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25);
+    }
+
+    /* Bottom Ready Panel */
+    .ready-panel {
+      background: linear-gradient(145deg, #FFFFFF, #FFF1F2);
+      border: 1px solid rgba(244, 63, 94, 0.16);
+      text-align: center;
+      padding: 28px 20px;
+      margin-top: 24px;
+    }
+    .ready-panel h2 { font-size: 1.4rem; font-weight: 900; margin-bottom: 8px; }
+    .ready-panel p { font-size: 0.85rem; color: var(--text-body); margin-bottom: 18px; }
+
+    /* ==================== DAPP TERMINAL VIEW ==================== */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #FFFFFF;
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 16px;
+    }
+    .m-tab {
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .m-tab.active {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25);
+    }
+
+    .swap-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+    .swap-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .swap-heading { font-size: 1.05rem; font-weight: 800; color: var(--text-dark); }
+    .fee-pill {
+      background: #FFF1F2;
+      color: var(--brand-primary);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .input-well {
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 14px 16px;
+      transition: border-color 0.18s ease;
+    }
+    .input-well:focus-within {
+      border-color: var(--brand-indigo);
+      background: #FFFFFF;
+    }
+    .well-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .max-link {
+      color: var(--brand-primary);
+      font-weight: 800;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+    .well-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .well-row input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      outline: none;
+    }
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      padding: 7px 12px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+    .coin-pill img, .coin-pill svg { width: 22px; height: 22px; object-fit: contain; }
+
+    .flip-center {
+      display: flex;
+      justify-content: center;
+      margin: -13px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .flip-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #FFF1F2;
+      border: 2px solid #FFFFFF;
+      color: var(--brand-primary);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.22s ease;
+    }
+    .flip-circle-btn:active { transform: rotate(180deg); }
+
+    .quote-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 14px 0 16px;
+      font-size: 0.78rem;
+    }
+    .q-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-body);
+      margin-bottom: 6px;
+    }
+    .q-line:last-child {
+      margin-bottom: 0;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.1);
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .primary-exec-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #F43F5E, #FB7185);
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.25);
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+    .primary-exec-btn.burn-style {
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+    }
+    .primary-exec-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .status-note {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-body);
+      line-height: 1.5;
+    }
+    .tx-badge-link {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* History Rows */
+    .hist-card-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      margin-bottom: 9px;
+    }
+    .tag-mint { color: var(--emerald); font-weight: 800; font-size: 0.85rem; }
+    .tag-burn { color: var(--brand-indigo); font-weight: 800; font-size: 0.85rem; }
+    .hist-blk { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .btn-receipt {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      padding: 6px 10px;
+      border-radius: 9px;
+      text-decoration: none;
+    }
+
+    .addr-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: var(--text-body);
+      margin-bottom: 12px;
+    }
+
+    .site-footer {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-light);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .footer-nav {
+      margin-top: 8px;
+    }
+    .footer-nav a {
+      color: var(--text-body);
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0 8px;
+    }
+    .footer-nav a:hover { color: var(--brand-primary); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <img src="https://kgfboos123m-arch.github.io/orinx/logo.svg" alt="ORX" />
-        <span>OrinX Protocol</span>
+  <!-- Top Protocol Strip -->
+  <div class="top-strip" onclick="openApp('swap')">
+    <span class="strip-pill">POLYGON LIVE</span>
+    1:1 USDT Collateralized Vault Protocol is active <strong>Launch Terminal →</strong>
+  </div>
+
+  <div class="shell">
+    <!-- Sticky Header -->
+    <header class="header">
+      <div class="brand" onclick="switchPage('landing')">
+        <img src="https://kgfboos123m-arch.github.io/orinx/logo.svg" alt="OrinX" />
+        <div>
+          <div class="brand-title">OrinX Protocol</div>
+          <div class="net-badge"><span class="pulse-dot"></span> Polygon Mainnet</div>
+        </div>
       </div>
-      <button id="connectBtn" class="connect-btn" onclick="connectWallet()">Connect Wallet</button>
+      <div class="header-btns">
+        <button class="btn-token-add" onclick="addOrxToWallet()">+ Add ORX</button>
+        <button id="walletBtn" class="btn-wallet" onclick="connectWallet()">Connect Wallet</button>
+      </div>
     </header>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Your ORX Balance</div>
-        <div id="orxBal" class="stat-val gold">0.00 ORX</div>
+    <!-- ==================== SCROLLABLE HOME / LANDING PAGE ==================== -->
+    <div id="landingView" class="page-view active">
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <div class="protocol-chip">Powered by Verified Polygon Smart Vault</div>
+        <div class="hero-logo-wrap">
+          <img src="https://kgfboos123m-arch.github.io/orinx/logo.svg" alt="OrinX" />
+        </div>
+        <h1>Mint & Redeem<br /><span>OrinX</span> Instantly</h1>
+        <p class="hero-desc">
+          The decentralized 1:1 USDT-backed vault protocol on Polygon. Mint ORX directly against locked on-chain reserves and redeem anytime with zero intermediaries.
+        </p>
+        <div class="cta-group">
+          <button class="btn-cta-main" onclick="openApp('swap')">Launch App</button>
+          <a class="btn-cta-sub" href="https://polygonscan.com/address/0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055#asset-tokens" target="_blank">
+            Explore Vault Reserves ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- Live On-Chain Stat Panels -->
+      <div class="panel-card stat-card">
+        <div class="stat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div id="statLockedUsdt" class="stat-number">$0.00</div>
+        <div class="stat-caption">Total USDT Locked in Vault</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Your USDT Balance</div>
-        <div id="usdtBal" class="stat-val">0.00 USDT</div>
+
+      <div class="panel-card stat-card">
+        <div class="stat-icon">
+          <img src="https://kgfboos123m-arch.github.io/orinx/logo.svg" alt="ORX" />
+        </div>
+        <div id="statTotalOrx" class="stat-number">0.00 ORX</div>
+        <div class="stat-caption">Circulating ORX Supply</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Protocol Fee</div>
-        <div id="feeDisplay" class="stat-val">1% Mint / Burn</div>
+
+      <div class="panel-card stat-card">
+        <div class="stat-icon" style="color: var(--brand-primary); background: #FFF1F2;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div id="statFee" class="stat-number">1.0%</div>
+        <div class="stat-caption">Protocol Mint & Burn Fee</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Total ORX Supply</div>
-        <div id="supplyDisplay" class="stat-val">-- ORX</div>
+
+      <!-- Vault Reserve & Peg Stability Chart Panel -->
+      <div class="panel-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Vault Backing & Parity Curve</div>
+            <div class="chart-sub">1:1 USDT Collateral Ratio on Polygon</div>
+          </div>
+          <span class="peg-pill">100% Backed</span>
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <svg viewBox="0 0 420 130" width="100%" height="130" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.24" />
+                <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="0" y1="30" x2="420" y2="30" stroke="#E2E8F0" stroke-dasharray="4 4" />
+            <line x1="0" y1="65" x2="420" y2="65" stroke="#E2E8F0" stroke-dasharray="4 4" />
+            <line x1="0" y1="100" x2="420" y2="100" stroke="#E2E8F0" stroke-dasharray="4 4" />
+            <!-- Smooth Backing Growth Curve -->
+            <path d="M0,105 C60,102 100,88 160,76 C220,64 280,45 340,32 C380,24 400,20 420,18 L420,130 L0,130 Z" fill="url(#areaGrad)" />
+            <path d="M0,105 C60,102 100,88 160,76 C220,64 280,45 340,32 C380,24 400,20 420,18" fill="none" stroke="#4F46E5" stroke-width="3" stroke-linecap="round" />
+            <!-- Peg Reference Line -->
+            <line x1="0" y1="48" x2="420" y2="48" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 5" />
+            <circle cx="416" cy="18" r="4.5" fill="#4F46E5" />
+          </svg>
+        </div>
+
+        <div class="metrics-mini-row">
+          <div class="mini-box">
+            <div class="mini-k">Mint Parity</div>
+            <div class="mini-v">1 USDT = 1 ORX</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-k">Reserve Ratio</div>
+            <div class="mini-v" style="color: var(--emerald);">100.00%</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-k">Settlement</div>
+            <div class="mini-v">Instant</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why OrinX Protocol Section -->
+      <div class="sec-heading">
+        <h2>Why OrinX Protocol?</h2>
+        <p>Built for transparent on-chain liquidity and deterministic redemption</p>
+      </div>
+
+      <div class="panel-card feature-panel">
+        <div class="f-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 10l5-6 5 6M17 14l-5 6-5-6"/></svg>
+        </div>
+        <h3>Instant 1:1 Mint & Burn</h3>
+        <p>Deposit USDT to mint ORX immediately, or burn ORX at any time to unlock your underlying USDT directly from the smart contract.</p>
+      </div>
+
+      <div class="panel-card feature-panel">
+        <div class="f-badge emerald">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>100% Locked Vault Reserve</h3>
+        <p>Every ORX token in circulation is backed 1:1 by USDT locked inside the immutable Polygon contract—verifiable publicly 24/7.</p>
+      </div>
+
+      <div class="panel-card feature-panel">
+        <div class="f-badge indigo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3>Fully On-Chain & Non-Custodial</h3>
+        <p>No centralized servers or manual approvals. All calculations, fee routing, and token transfers execute atomically on Polygon.</p>
+      </div>
+
+      <!-- How It Works Section -->
+      <div class="sec-heading">
+        <h2>How It Works</h2>
+        <p>Three simple steps to interact with the OrinX Vault</p>
+      </div>
+
+      <div class="panel-card feature-panel">
+        <div class="step-num">1</div>
+        <h3>Connect Web3 Wallet</h3>
+        <p>Connect Bitget Wallet, MetaMask, TokenPocket, or OKX Wallet on Polygon Mainnet.</p>
+      </div>
+
+      <div class="panel-card feature-panel">
+        <div class="step-num">2</div>
+        <h3>Choose Mint or Burn</h3>
+        <p>Enter your USDT amount to mint ORX, or flip the swap arrow to burn ORX and receive USDT.</p>
+      </div>
+
+      <div class="panel-card feature-panel">
+        <div class="step-num">3</div>
+        <h3>Verify On-Chain Receipt</h3>
+        <p>Confirm in your wallet and inspect your live PolygonScan transaction hash in the History tab.</p>
+      </div>
+
+      <!-- Ready CTA Panel -->
+      <div class="panel-card ready-panel">
+        <h2>Ready to Mint OrinX?</h2>
+        <p>Start minting or redeeming ORX against locked USDT reserves on Polygon Mainnet today.</p>
+        <button class="btn-cta-main" style="width:100%;" onclick="openApp('swap')">Start Minting Now</button>
       </div>
     </div>
 
-    <div class="app-card">
-      <div class="tabs">
-        <div id="tabMint" class="tab active-mint" onclick="switchMode('mint')">Mint ORX</div>
-        <div id="tabBurn" class="tab" onclick="switchMode('burn')">Burn ORX</div>
+    <!-- ==================== DAPP TERMINAL VIEW ==================== -->
+    <div id="appView" class="page-view">
+      <div class="mode-switcher">
+        <div id="tabSwap" class="m-tab active" onclick="switchInner('swap')">Mint / Burn</div>
+        <div id="tabHistory" class="m-tab" onclick="switchInner('history')">History</div>
+        <div id="tabVault" class="m-tab" onclick="switchInner('vault')">Vault Audit</div>
       </div>
 
-      <div class="input-box">
-        <div class="input-top">
-          <span id="inputLabel">Pay with USDT</span>
-          <button class="max-btn" onclick="setMax()">MAX</button>
+      <!-- INNER PANEL 1: MINT / BURN FLIP TERMINAL -->
+      <div id="panelSwap" class="swap-card">
+        <div class="swap-top">
+          <span id="termTitle" class="swap-heading">Mint OrinX</span>
+          <span class="fee-pill">Fee: <span id="chipFee">1</span>%</span>
         </div>
-        <div class="input-row">
-          <input type="number" id="amountInput" placeholder="0.00" min="0" step="any" oninput="updateEstimate()" />
-          <span id="inputTokenTag" class="token-tag">USDT</span>
+
+        <!-- Pay Input -->
+        <div class="input-well">
+          <div class="well-meta">
+            <span>You pay</span>
+            <span>Balance: <strong id="payBalText">0.00</strong> <span class="max-link" onclick="setMax()">MAX</span></span>
+          </div>
+          <div class="well-row">
+            <input type="number" id="inputVal" placeholder="0" min="0" step="any" oninput="recalc()" />
+            <div id="payCoinPill" class="coin-pill"></div>
+          </div>
+        </div>
+
+        <!-- Flip Arrow -->
+        <div class="flip-center">
+          <button class="flip-circle-btn" onclick="flipMode()" title="Switch Mint / Burn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M12 19l-5-5M12 19l5-5"/></svg>
+          </button>
+        </div>
+
+        <!-- Receive Output -->
+        <div class="input-well">
+          <div class="well-meta">
+            <span>You receive</span>
+            <span>Balance: <strong id="recBalText">0.00</strong></span>
+          </div>
+          <div class="well-row">
+            <input type="text" id="outputVal" placeholder="0" readonly />
+            <div id="recCoinPill" class="coin-pill"></div>
+          </div>
+        </div>
+
+        <div class="quote-box">
+          <div class="q-line">
+            <span>Vault Exchange Rate</span>
+            <span>1 ORX = 1.00 USDT</span>
+          </div>
+          <div class="q-line">
+            <span>Protocol Treasury Fee (<span id="feePctLine">1</span>%)</span>
+            <span id="feeValLine">0.0000 USDT</span>
+          </div>
+          <div class="q-line">
+            <span>Estimated Settlement</span>
+            <span id="netValLine" style="color: var(--emerald);">0.0000 ORX</span>
+          </div>
+        </div>
+
+        <button id="execBtn" class="primary-exec-btn" onclick="executeTx()">Connect Wallet</button>
+        <div id="txNote" class="status-note"></div>
+      </div>
+
+      <!-- INNER PANEL 2: HISTORY -->
+      <div id="panelHistory" class="swap-card" style="display:none;">
+        <div class="swap-top">
+          <span class="swap-heading">Your On-Chain History</span>
+          <button class="btn-token-add" onclick="loadHistory()">Refresh ↻</button>
+        </div>
+        <div id="historyBox">
+          <p style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:24px 0;">
+            Connect your wallet to load your Mint & Burn history from Polygon Mainnet.
+          </p>
         </div>
       </div>
 
-      <div class="summary">
-        <div class="sum-row">
-          <span>Protocol Fee (<span id="feePctText">1</span>%)</span>
-          <span id="feeAmount">0.00</span>
+      <!-- INNER PANEL 3: VAULT AUDIT -->
+      <div id="panelVault" class="swap-card" style="display:none;">
+        <div class="swap-top">
+          <span class="swap-heading">Vault Reserve & Audit</span>
+          <span class="peg-pill">Verified</span>
         </div>
-        <div class="sum-row">
-          <span id="receiveLabel">Estimated ORX Received</span>
-          <span id="receiveAmount">0.00 ORX</span>
+        <div class="addr-box">
+          <span>0x0486a867...ff6DB055</span>
+          <button id="copyBtn" class="btn-token-add" style="padding:4px 9px;" onclick="copyContract()">Copy</button>
+        </div>
+        <div class="cta-group">
+          <button class="btn-cta-main" onclick="addOrxToWallet()">Add ORX to Wallet</button>
+          <a class="btn-cta-sub" style="text-align:center;" href="https://polygonscan.com/address/0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055#asset-tokens" target="_blank">
+            Verify Locked USDT in Vault ↗
+          </a>
+          <a class="btn-cta-sub" style="text-align:center;" href="https://polygonscan.com/token/0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055" target="_blank">
+            PolygonScan Token Tracker ↗
+          </a>
+          <a class="btn-cta-sub" style="text-align:center;" href="https://polygonscan.com/address/0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055#code" target="_blank">
+            Inspect Verified Contract Code ↗
+          </a>
         </div>
       </div>
-
-      <button id="actionBtn" class="action-btn btn-mint" onclick="executeAction()">Connect Wallet to Mint</button>
-      <div id="statusMsg" class="status"></div>
     </div>
 
-    <div class="info-footer">
-      <div>Contract: <a href="https://polygonscan.com/token/0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055" target="_blank">0x0486a867...ff6DB055</a> (Polygon Mainnet)</div>
-      <div>100% On-Chain USDT-Backed Mint & Burn Vault</div>
-    </div>
+    <!-- Footer -->
+    <footer class="site-footer">
+      Built on Polygon Mainnet • Powered by OrinX Smart Vault Protocol
+      <div class="footer-nav">
+        <a href="#" onclick="switchPage('landing'); return false;">Home</a>
+        <a href="#" onclick="openApp('swap'); return false;">Mint / Burn</a>
+        <a href="#" onclick="openApp('history'); return false;">History</a>
+        <a href="https://polygonscan.com/token/0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055" target="_blank">PolygonScan</a>
+      </div>
+    </footer>
   </div>
 
   <script>
     const ORX_ADDRESS = "0x0486a867cb975cbfD6BBDbcf3373705Bff6DB055";
+    const ORX_LOGO = "https://kgfboos123m-arch.github.io/orinx/logo.svg";
+    const PUBLIC_RPC = "https://polygon-rpc.com/";
+
+    const USDT_ICON = `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="#26A17B"/><path d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.925-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117" fill="#FFF"/></svg>`;
+
     const ORX_ABI = [
       {"inputs":[],"name":"USDT","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
       {"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"balanceOf","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
@@ -119,8 +982,10 @@
       {"inputs":[],"name":"decimals","outputs":[{"internalType":"uint8","name":"","type":"uint8"}],"stateMutability":"view","type":"function"},
       {"inputs":[],"name":"feePercent","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
       {"inputs":[{"internalType":"uint256","name":"usdtAmount","type":"uint256"}],"name":"mintWithUSDT","outputs":[],"stateMutability":"nonpayable","type":"function"},
-      {"inputs":[],"name":"totalSupply","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"}
+      {"inputs":[],"name":"totalSupply","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"from","type":"address"},{"indexed":true,"internalType":"address","name":"to","type":"address"},{"indexed":false,"internalType":"uint256","name":"value","type":"uint256"}],"name":"Transfer","type":"event"}
     ];
+
     const ERC20_ABI = [
       {"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"balanceOf","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
       {"inputs":[{"internalType":"address","name":"spender","type":"address"},{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"approve","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},
@@ -128,23 +993,94 @@
       {"inputs":[],"name":"decimals","outputs":[{"internalType":"uint8","name":"","type":"uint8"}],"stateMutability":"view","type":"function"}
     ];
 
-    let provider, signer, userAddress, orxContract, usdtContract, usdtAddress;
-    let orxDecimals = 18, usdtDecimals = 6, feePercent = 1;
-    let rawOrxBal = "0", rawUsdtBal = "0";
-    let mode = "mint";
+    let provider, signer, userAddr, orxContract, usdtContract, usdtAddr;
+    let orxDec = 18, usdtDec = 6, feePct = 1;
+    let orxBal = 0, usdtBal = 0;
+    let mintDirection = true;
 
-    function setStatus(msg) {
-      document.getElementById("statusMsg").innerText = msg;
+    function switchPage(page) {
+      document.getElementById("landingView").classList.toggle("active", page === "landing");
+      document.getElementById("appView").classList.toggle("active", page === "app");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openApp(tab) {
+      switchPage("app");
+      switchInner(tab);
+    }
+
+    function switchInner(tab) {
+      document.getElementById("panelSwap").style.display = tab === "swap" ? "block" : "none";
+      document.getElementById("panelHistory").style.display = tab === "history" ? "block" : "none";
+      document.getElementById("panelVault").style.display = tab === "vault" ? "block" : "none";
+
+      document.getElementById("tabSwap").classList.toggle("active", tab === "swap");
+      document.getElementById("tabHistory").classList.toggle("active", tab === "history");
+      document.getElementById("tabVault").classList.toggle("active", tab === "vault");
+
+      if (tab === "history" && userAddr) loadHistory();
+    }
+
+    function copyContract() {
+      navigator.clipboard.writeText(ORX_ADDRESS);
+      const btn = document.getElementById("copyBtn");
+      btn.innerText = "Copied!";
+      setTimeout(() => { btn.innerText = "Copy"; }, 1800);
+    }
+
+    async function addOrxToWallet() {
+      if (!window.ethereum) {
+        alert("Open inside Bitget Wallet, MetaMask, or TokenPocket DApp Browser.");
+        return;
+      }
+      try {
+        await window.ethereum.request({
+          method: "wallet_watchAsset",
+          params: {
+            type: "ERC20",
+            options: {
+              address: ORX_ADDRESS,
+              symbol: "ORX",
+              decimals: orxDec,
+              image: ORX_LOGO
+            }
+          }
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadPublicStats() {
+      try {
+        const rpc = new ethers.JsonRpcProvider(PUBLIC_RPC);
+        const cOrx = new ethers.Contract(ORX_ADDRESS, ORX_ABI, rpc);
+        usdtAddr = await cOrx.USDT();
+        const cUsdt = new ethers.Contract(usdtAddr, ERC20_ABI, rpc);
+
+        const [dO, dU, f, sup, locked] = await Promise.all([
+          cOrx.decimals(), cUsdt.decimals(), cOrx.feePercent(), cOrx.totalSupply(), cUsdt.balanceOf(ORX_ADDRESS)
+        ]);
+
+        orxDec = Number(dO);
+        usdtDec = Number(dU);
+        feePct = Number(f);
+
+        document.getElementById("statLockedUsdt").innerText = "$" + Number(ethers.formatUnits(locked, usdtDec)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById("statTotalOrx").innerText = Number(ethers.formatUnits(sup, orxDec)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ORX";
+        document.getElementById("statFee").innerText = feePct.toFixed(1) + "%";
+        document.getElementById("chipFee").innerText = feePct;
+        document.getElementById("feePctLine").innerText = feePct;
+      } catch (err) {
+        console.log("Public RPC load:", err);
+      }
     }
 
     async function ensurePolygon() {
-      const chainId = await window.ethereum.request({ method: "eth_chainId" });
-      if (chainId !== "0x89") {
+      const cid = await window.ethereum.request({ method: "eth_chainId" });
+      if (cid !== "0x89") {
         try {
-          await window.ethereum.request({
-            method: "wallet_switchEthereumChain",
-            params: [{ chainId: "0x89" }]
-          });
+          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
         } catch (err) {
           if (err.code === 4902) {
             await window.ethereum.request({
@@ -157,161 +1093,216 @@
                 blockExplorerUrls: ["https://polygonscan.com/"]
               }]
             });
-          } else {
-            throw err;
-          }
+          } else throw err;
         }
       }
     }
 
     async function connectWallet() {
       if (!window.ethereum) {
-        setStatus("Please open this site inside Bitget Wallet, MetaMask, or Trust Wallet browser.");
+        alert("Please open this site inside Bitget Wallet, MetaMask, or TokenPocket Browser.");
         return;
       }
       try {
-        setStatus("Connecting wallet...");
         await ensurePolygon();
         provider = new ethers.BrowserProvider(window.ethereum);
         await provider.send("eth_requestAccounts", []);
         signer = await provider.getSigner();
-        userAddress = await signer.getAddress();
+        userAddr = await signer.getAddress();
 
         orxContract = new ethers.Contract(ORX_ADDRESS, ORX_ABI, signer);
-        usdtAddress = await orxContract.USDT();
-        usdtContract = new ethers.Contract(usdtAddress, ERC20_ABI, signer);
+        if (!usdtAddr) usdtAddr = await orxContract.USDT();
+        usdtContract = new ethers.Contract(usdtAddr, ERC20_ABI, signer);
 
-        orxDecimals = Number(await orxContract.decimals());
-        usdtDecimals = Number(await usdtContract.decimals());
-        feePercent = Number(await orxContract.feePercent());
-
-        document.getElementById("feePctText").innerText = feePercent;
-        document.getElementById("feeDisplay").innerText = feePercent + "% Mint / Burn";
-
-        const btn = document.getElementById("connectBtn");
-        btn.innerText = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+        const btn = document.getElementById("walletBtn");
+        btn.innerText = userAddr.slice(0, 5) + "..." + userAddr.slice(-4);
         btn.classList.add("connected");
 
         await refreshBalances();
-        updateActionButton();
-        setStatus("Connected to Polygon Mainnet");
+        recalc();
+        loadHistory();
       } catch (e) {
-        setStatus("Error: " + (e.reason || e.message));
+        document.getElementById("txNote").innerText = e.reason || e.message;
       }
     }
 
     async function refreshBalances() {
-      if (!userAddress) return;
-      const [oBal, uBal, supply] = await Promise.all([
-        orxContract.balanceOf(userAddress),
-        usdtContract.balanceOf(userAddress),
-        orxContract.totalSupply()
+      if (!userAddr) return;
+      const [bO, bU, sup, locked] = await Promise.all([
+        orxContract.balanceOf(userAddr),
+        usdtContract.balanceOf(userAddr),
+        orxContract.totalSupply(),
+        usdtContract.balanceOf(ORX_ADDRESS)
       ]);
-      rawOrxBal = ethers.formatUnits(oBal, orxDecimals);
-      rawUsdtBal = ethers.formatUnits(uBal, usdtDecimals);
-      const fmtSupply = Number(ethers.formatUnits(supply, orxDecimals)).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      orxBal = Number(ethers.formatUnits(bO, orxDec));
+      usdtBal = Number(ethers.formatUnits(bU, usdtDec));
 
-      document.getElementById("orxBal").innerText = Number(rawOrxBal).toFixed(4) + " ORX";
-      document.getElementById("usdtBal").innerText = Number(rawUsdtBal).toFixed(2) + " USDT";
-      document.getElementById("supplyDisplay").innerText = fmtSupply + " ORX";
+      document.getElementById("statLockedUsdt").innerText = "$" + Number(ethers.formatUnits(locked, usdtDec)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("statTotalOrx").innerText = Number(ethers.formatUnits(sup, orxDec)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ORX";
+      renderSwapBoxes();
     }
 
-    function switchMode(newMode) {
-      mode = newMode;
-      document.getElementById("amountInput").value = "";
-      if (mode === "mint") {
-        document.getElementById("tabMint").className = "tab active-mint";
-        document.getElementById("tabBurn").className = "tab";
-        document.getElementById("inputLabel").innerText = "Pay with USDT";
-        document.getElementById("inputTokenTag").innerText = "USDT";
-        document.getElementById("receiveLabel").innerText = "Estimated ORX Received";
-        document.getElementById("actionBtn").className = "action-btn btn-mint";
+    function renderSwapBoxes() {
+      const orxPill = `<img src="${ORX_LOGO}" alt="ORX" /> ORX`;
+      const usdtPill = `${USDT_ICON} USDT`;
+
+      if (mintDirection) {
+        document.getElementById("termTitle").innerText = "Mint OrinX (USDT → ORX)";
+        document.getElementById("payCoinPill").innerHTML = usdtPill;
+        document.getElementById("recCoinPill").innerHTML = orxPill;
+        document.getElementById("payBalText").innerText = usdtBal.toFixed(2);
+        document.getElementById("recBalText").innerText = orxBal.toFixed(4);
+        document.getElementById("execBtn").className = "primary-exec-btn";
       } else {
-        document.getElementById("tabMint").className = "tab";
-        document.getElementById("tabBurn").className = "tab active-burn";
-        document.getElementById("inputLabel").innerText = "Burn ORX Amount";
-        document.getElementById("inputTokenTag").innerText = "ORX";
-        document.getElementById("receiveLabel").innerText = "Estimated USDT Received";
-        document.getElementById("actionBtn").className = "action-btn btn-burn";
+        document.getElementById("termTitle").innerText = "Burn OrinX (ORX → USDT)";
+        document.getElementById("payCoinPill").innerHTML = orxPill;
+        document.getElementById("recCoinPill").innerHTML = usdtPill;
+        document.getElementById("payBalText").innerText = orxBal.toFixed(4);
+        document.getElementById("recBalText").innerText = usdtBal.toFixed(2);
+        document.getElementById("execBtn").className = "primary-exec-btn burn-style";
       }
-      updateEstimate();
-      updateActionButton();
     }
 
-    function updateActionButton() {
-      const btn = document.getElementById("actionBtn");
-      if (!userAddress) {
-        btn.innerText = mode === "mint" ? "Connect Wallet to Mint" : "Connect Wallet to Burn";
-      } else {
-        btn.innerText = mode === "mint" ? "Approve & Mint ORX" : "Burn ORX for USDT";
-      }
+    function flipMode() {
+      mintDirection = !mintDirection;
+      document.getElementById("inputVal").value = "";
+      document.getElementById("outputVal").value = "";
+      document.getElementById("txNote").innerHTML = "";
+      renderSwapBoxes();
+      recalc();
     }
 
     function setMax() {
-      if (!userAddress) return;
-      document.getElementById("amountInput").value = mode === "mint" ? rawUsdtBal : rawOrxBal;
-      updateEstimate();
+      if (!userAddr) return;
+      document.getElementById("inputVal").value = mintDirection ? usdtBal : orxBal;
+      recalc();
     }
 
-    function updateEstimate() {
-      const val = parseFloat(document.getElementById("amountInput").value) || 0;
-      const fee = val * (feePercent / 100);
+    function recalc() {
+      const val = parseFloat(document.getElementById("inputVal").value) || 0;
+      const fee = val * (feePct / 100);
       const net = Math.max(0, val - fee);
-      if (mode === "mint") {
-        document.getElementById("feeAmount").innerText = fee.toFixed(4) + " USDT";
-        document.getElementById("receiveAmount").innerText = net.toFixed(4) + " ORX";
+      const btn = document.getElementById("execBtn");
+
+      document.getElementById("outputVal").value = val > 0 ? net.toFixed(4) : "";
+
+      if (mintDirection) {
+        document.getElementById("feeValLine").innerText = fee.toFixed(4) + " USDT";
+        document.getElementById("netValLine").innerText = net.toFixed(4) + " ORX";
       } else {
-        document.getElementById("feeAmount").innerText = fee.toFixed(4) + " ORX";
-        document.getElementById("receiveAmount").innerText = net.toFixed(4) + " USDT";
+        document.getElementById("feeValLine").innerText = fee.toFixed(4) + " ORX";
+        document.getElementById("netValLine").innerText = net.toFixed(4) + " USDT";
+      }
+
+      if (!userAddr) {
+        btn.disabled = false;
+        btn.innerText = "Connect Wallet";
+        return;
+      }
+
+      if (mintDirection && val > usdtBal) {
+        btn.disabled = true;
+        btn.innerText = "Insufficient USDT Balance";
+      } else if (!mintDirection && val > orxBal) {
+        btn.disabled = true;
+        btn.innerText = "Insufficient ORX Balance";
+      } else {
+        btn.disabled = false;
+        btn.innerText = mintDirection ? "Approve & Mint ORX" : "Burn ORX for USDT";
       }
     }
 
-    async function executeAction() {
-      if (!userAddress) {
+    async function executeTx() {
+      if (!userAddr) {
         await connectWallet();
         return;
       }
-      const valStr = document.getElementById("amountInput").value;
-      if (!valStr || Number(valStr) <= 0) {
-        setStatus("Please enter a valid amount.");
+      const raw = document.getElementById("inputVal").value;
+      if (!raw || parseFloat(raw) <= 0) {
+        document.getElementById("txNote").innerText = "Please enter a valid amount.";
         return;
       }
 
-      const btn = document.getElementById("actionBtn");
+      const btn = document.getElementById("execBtn");
+      const note = document.getElementById("txNote");
       btn.disabled = true;
 
       try {
-        if (mode === "mint") {
-          const parsedUsdt = ethers.parseUnits(valStr, usdtDecimals);
-          const currentAllowance = await usdtContract.allowance(userAddress, ORX_ADDRESS);
-
-          if (currentAllowance < parsedUsdt) {
-            setStatus("Step 1/2: Approving USDT... Confirm in wallet.");
-            const approveTx = await usdtContract.approve(ORX_ADDRESS, parsedUsdt);
-            await approveTx.wait();
+        if (mintDirection) {
+          const parsedUsdt = ethers.parseUnits(raw, usdtDec);
+          const allow = await usdtContract.allowance(userAddr, ORX_ADDRESS);
+          if (allow < parsedUsdt) {
+            note.innerText = "Step 1/2: Approving USDT in wallet...";
+            const tx1 = await usdtContract.approve(ORX_ADDRESS, parsedUsdt);
+            await tx1.wait();
           }
+          note.innerText = "Step 2/2: Minting ORX from Vault...";
+          const tx2 = await orxContract.mintWithUSDT(parsedUsdt);
+          const rc = await tx2.wait();
 
-          setStatus("Step 2/2: Minting ORX... Confirm in wallet.");
-          const mintTx = await orxContract.mintWithUSDT(parsedUsdt);
-          await mintTx.wait();
-          setStatus("Success! ORX Minted to your wallet.");
+          note.innerHTML = `✅ Minted Successfully!<br><a class="tx-badge-link" href="https://polygonscan.com/tx/${rc.hash}" target="_blank">View Receipt on PolygonScan ↗</a>`;
         } else {
-          const parsedOrx = ethers.parseUnits(valStr, orxDecimals);
-          setStatus("Burning ORX for USDT... Confirm in wallet.");
-          const burnTx = await orxContract.burnForUSDT(parsedOrx);
-          await burnTx.wait();
-          setStatus("Success! ORX Burned and USDT sent to your wallet.");
+          const parsedOrx = ethers.parseUnits(raw, orxDec);
+          note.innerText = "Burning ORX and unlocking USDT...";
+          const tx = await orxContract.burnForUSDT(parsedOrx);
+          const rc = await tx.wait();
+
+          note.innerHTML = `✅ Burned Successfully!<br><a class="tx-badge-link" href="https://polygonscan.com/tx/${rc.hash}" target="_blank">View Receipt on PolygonScan ↗</a>`;
         }
 
-        document.getElementById("amountInput").value = "";
-        updateEstimate();
+        document.getElementById("inputVal").value = "";
         await refreshBalances();
-      } catch (e) {
-        setStatus("Transaction Failed: " + (e.reason || e.shortMessage || e.message));
-      } finally {
+        recalc();
+        loadHistory();
+      } catch (err) {
+        note.innerText = err.reason || err.shortMessage || "Transaction cancelled.";
         btn.disabled = false;
+        recalc();
       }
     }
+
+    async function loadHistory() {
+      const box = document.getElementById("historyBox");
+      if (!userAddr) return;
+      box.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:20px 0;">Syncing on-chain events...</p>`;
+      try {
+        const reader = new ethers.Contract(ORX_ADDRESS, ORX_ABI, provider);
+        const latest = await provider.getBlockNumber();
+        const start = Math.max(0, latest - 50000);
+
+        const [mLogs, bLogs] = await Promise.all([
+          reader.queryFilter(reader.filters.Transfer(ethers.ZeroAddress, userAddr), start, latest),
+          reader.queryFilter(reader.filters.Transfer(userAddr, ethers.ZeroAddress), start, latest)
+        ]);
+
+        const list = [
+          ...mLogs.map(l => ({ kind: "MINT", amt: ethers.formatUnits(l.args[2], orxDec), tx: l.transactionHash, blk: l.blockNumber })),
+          ...bLogs.map(l => ({ kind: "BURN", amt: ethers.formatUnits(l.args[2], orxDec), tx: l.transactionHash, blk: l.blockNumber }))
+        ].sort((a, b) => b.blk - a.blk);
+
+        if (!list.length) {
+          box.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:20px 0;">No recent Mint or Burn transactions found.</p>`;
+          return;
+        }
+
+        box.innerHTML = list.map(item => `
+          <div class="hist-card-item">
+            <div>
+              <div class="${item.kind === 'MINT' ? 'tag-mint' : 'tag-burn'}">
+                ${item.kind === 'MINT' ? '+ Minted' : '- Burned'} ${Number(item.amt).toFixed(4)} ORX
+              </div>
+              <div class="hist-blk">Block #${item.blk}</div>
+            </div>
+            <a class="btn-receipt" href="https://polygonscan.com/tx/${item.tx}" target="_blank">Receipt ↗</a>
+          </div>
+        `).join("");
+      } catch (e) {
+        box.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:20px 0;">View full history on <a style="color:var(--brand-primary);" href="https://polygonscan.com/token/${ORX_ADDRESS}?a=${userAddr}" target="_blank">PolygonScan ↗</a></p>`;
+      }
+    }
+
+    renderSwapBoxes();
+    loadPublicStats();
   </script>
 </body>
 </html>
